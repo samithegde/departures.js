@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Compass, Expand, Info, Mouse, Plane, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Compass, Expand, Info, Mouse, Plane, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { Canvas } from "@react-three/fiber";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AIRPORTS, STOPS, type AirportId } from "./airports";
 import TerminalScene from "./TerminalScene";
+import { useAirportAudio } from "./useAirportAudio";
+import terminalAmbience from "@/assets/audio/terminal-ambience.mp3.asset.json";
 
 export interface NavigationState {
   progress: number;
@@ -13,6 +15,7 @@ export interface NavigationState {
 }
 
 export default function TerminalExplorer() {
+  const sound = useAirportAudio();
   const [airportId, setAirportId] = useState<AirportId>("YYZ");
   const [ready, setReady] = useState(false);
   const [stop, setStop] = useState(0);
@@ -49,6 +52,7 @@ export default function TerminalExplorer() {
 
   return (
     <main className={`terminal-explorer ${immersive ? "is-immersive" : ""}`} ref={wrapper}>
+      <audio ref={sound.audio} src={terminalAmbience.url} loop preload="none" data-testid="airport-audio" />
       <div className="scene-container" data-testid="terminal-scene" {...(ready ? { "data-scene-ready": "1" } : {})}>
         <Canvas shadows dpr={[1, 1.5]} camera={{ position: [13, 3.2, 42], fov: 64, near: 0.2, far: 230 }} gl={{ antialias: true, alpha: false }}>
           <TerminalScene airport={airport} navigation={nav} onReady={() => setReady(true)} onProgress={(progress) => setStop(Math.min(3, Math.round(progress * 3)))} />
@@ -61,10 +65,11 @@ export default function TerminalExplorer() {
         <nav className="airport-switcher" aria-label="Choose airport">
           {AIRPORTS.map((item) => <button key={item.id} className={airportId === item.id ? "airport-tab active" : "airport-tab"} onClick={() => changeAirport(item.id)} aria-pressed={airportId === item.id} aria-label={`Explore ${item.name}`}><span>{item.id}</span><small>{item.city}</small></button>)}
         </nav>
-        <div className="header-actions"><span className="experience-tag">LIVE 3D EXPERIENCE</span><button className="icon-button" aria-label="About this experience" onClick={() => setInfo(true)}><Info size={19} /></button><button className="icon-button" aria-label="Enter full screen" onClick={fullscreen}><Expand size={19} /></button></div>
+        <div className="header-actions"><span className="experience-tag">LIVE 3D EXPERIENCE</span><button className="icon-button" aria-label={sound.enabled ? "Mute airport sounds" : "Enable airport sounds"} aria-pressed={sound.enabled} title={sound.enabled ? "Mute airport sounds" : "Enable airport sounds"} onClick={() => void sound.toggle()}>{sound.enabled ? <Volume2 size={19} /> : <VolumeX size={19} />}</button><button className="icon-button" aria-label="About this experience" onClick={() => setInfo(true)}><Info size={19} /></button><button className="icon-button" aria-label="Enter full screen" onClick={fullscreen}><Expand size={19} /></button></div>
       </header>
       <div className="terminal-location explorer-ui"><span>{airport.country}</span><span className="location-divider">/</span><span>{airport.terminal}</span></div>
       <aside className="view-tools explorer-ui" aria-label="View controls">
+        {sound.enabled && <label className="airport-volume"><Volume2 size={15} /><input aria-label="Airport sound volume" type="range" min="0" max="1" step="0.05" value={sound.volume} onChange={(event) => sound.changeVolume(Number(event.target.value))} /></label>}
         <button className="icon-button" aria-label="Reset view" title="Reset view" onClick={() => { nav.current.reset += 1; goTo(0); }}><RotateCcw size={18} /></button>
         <span className="tools-divider" />
         <button className="icon-button" aria-label="Hide interface" title="Hide interface" onClick={() => setImmersive(true)}><Compass size={20} /></button>
@@ -78,6 +83,7 @@ export default function TerminalExplorer() {
       </footer>
       {immersive && <button className="restore-interface" onClick={() => { setImmersive(false); setFullscreenError(""); }}><X size={15} /> Show controls</button>}
       {fullscreenError && <div className="fullscreen-note" role="status">{fullscreenError}</div>}
+      {sound.error && <div className="fullscreen-note" role="status">{sound.error}</div>}
       <Dialog open={info} onOpenChange={setInfo}><DialogContent className="terminal-dialog"><span className="dialog-eyebrow">BEFORE YOU DEPART</span><DialogTitle>{airport.name}</DialogTitle><DialogDescription>{airport.description}</DialogDescription><div className="architecture-note"><span>THE ARCHITECTURE</span><p>{airport.architecture}</p></div><div className="info-controls"><p><Mouse size={16} /> Scroll to travel through the hall. Drag to look around.</p><p><Compass size={16} /> Use WASD or the arrows to explore. R resets your view.</p></div><p className="fidelity-note">A reference-informed architectural recreation, not a measured digital twin. Layouts, signage, and details are approximate. Flight displays are illustrative, not live.</p><a className="official-link" href={airport.website} target="_blank" rel="noreferrer">Official airport website<ArrowUpRight size={16} /></a></DialogContent></Dialog>
     </main>
   );
