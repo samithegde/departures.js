@@ -59,11 +59,11 @@ export default function TerminalExplorer() {
       <header className="explorer-header explorer-ui">
         <div className="experience-wordmark"><Plane size={23} strokeWidth={1.4} /><div><span>departures.js</span><small>A DIFFERENT PERSPECTIVE</small></div></div>
         <nav className="airport-switcher" aria-label="Choose airport">
-          {AIRPORTS.map((item) => <button key={item.id} className={airportId === item.id ? "airport-tab active" : "airport-tab"} onClick={() => changeAirport(item.id)} aria-pressed={airportId === item.id} aria-label={`Explore ${item.name}`}><span>{item.id}</span><small>{item.city}</small>{airportId === item.id && <span className="tab-dot" />}</button>)}
+          {AIRPORTS.map((item) => <button key={item.id} className={airportId === item.id ? "airport-tab active" : "airport-tab"} onClick={() => changeAirport(item.id)} aria-pressed={airportId === item.id} aria-label={`Explore ${item.name}`}><span>{item.id}</span><small>{item.city}</small></button>)}
         </nav>
-        <div className="header-actions"><span className="experience-tag"><span />LIVE 3D EXPERIENCE</span><button className="icon-button" aria-label="About this experience" onClick={() => setInfo(true)}><Info size={19} /></button><button className="icon-button" aria-label="Enter full screen" onClick={fullscreen}><Expand size={19} /></button></div>
+        <div className="header-actions"><span className="experience-tag">LIVE 3D EXPERIENCE</span><button className="icon-button" aria-label="About this experience" onClick={() => setInfo(true)}><Info size={19} /></button><button className="icon-button" aria-label="Enter full screen" onClick={fullscreen}><Expand size={19} /></button></div>
       </header>
-      <div className="terminal-location explorer-ui"><span className="location-dot" /><span>{airport.country}</span><span className="location-divider">/</span><span>{airport.terminal}</span></div>
+      <div className="terminal-location explorer-ui"><span>{airport.country}</span><span className="location-divider">/</span><span>{airport.terminal}</span></div>
       <aside className="view-tools explorer-ui" aria-label="View controls">
         <button className="icon-button" aria-label="Reset view" title="Reset view" onClick={() => { nav.current.reset += 1; goTo(0); }}><RotateCcw size={18} /></button>
         <span className="tools-divider" />
