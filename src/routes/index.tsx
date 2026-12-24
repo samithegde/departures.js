@@ -7,9 +7,9 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Departures — Explore Pearson, Atlanta & Heathrow" },
+      { title: "departures.js — Explore Pearson, Atlanta & Heathrow" },
       { name: "description", content: "Step inside three remarkable airport terminals. Explore a full-screen, interactive 3D departure hall." },
-      { property: "og:title", content: "Departures — Three airports. A different perspective." },
+      { property: "og:title", content: "departures.js — Three airports. A different perspective." },
       { property: "og:description", content: "An immersive 3D exploration of Toronto Pearson, Atlanta, and London Heathrow." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

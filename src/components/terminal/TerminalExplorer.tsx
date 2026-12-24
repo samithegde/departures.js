@@ -57,7 +57,7 @@ export default function TerminalExplorer() {
       {!ready && <div className="scene-loading"><Plane size={28} /><span>Opening the terminal</span><span className="loading-line" /></div>}
       <div className="scene-shade" />
       <header className="explorer-header explorer-ui">
-        <div className="experience-wordmark"><Plane size={23} strokeWidth={1.4} /><div><span>DEPARTURES</span><small>A DIFFERENT PERSPECTIVE</small></div></div>
+        <div className="experience-wordmark"><Plane size={23} strokeWidth={1.4} /><div><span>departures.js</span><small>A DIFFERENT PERSPECTIVE</small></div></div>
         <nav className="airport-switcher" aria-label="Choose airport">
           {AIRPORTS.map((item) => <button key={item.id} className={airportId === item.id ? "airport-tab active" : "airport-tab"} onClick={() => changeAirport(item.id)} aria-pressed={airportId === item.id} aria-label={`Explore ${item.name}`}><span>{item.id}</span><small>{item.city}</small>{airportId === item.id && <span className="tab-dot" />}</button>)}
         </nav>
